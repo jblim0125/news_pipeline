@@ -1,0 +1,40 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: news-pipeline-config
+  namespace: default  # 네임스페이스를 환경에 맞게 수정하세요
+  labels:
+    app: news-data-pipeline
+    component: config
+data:
+  config.yml: |
+    # News Data Pipeline Application Configuration
+    # 뉴스 데이터 파이프라인 애플리케이션 설정 파일
+    
+    # 로깅 설정
+    logging:
+      level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+      format: "%(asctime)s | %(levelname)s | %(message)s"
+      console_output: true  # 콘솔에 로그 출력 여부
+      file_output: false    # 파일에 로그 출력 여부 (컨테이너에서는 false 권장)
+      log_file: "/app/logs/news-data-pipeline.log"  # 로그 파일 경로
+    
+    # 데이터베이스 설정
+    database:
+      type: "postgresql"
+      host: "192.168.109.254"  # 환경에 맞게 수정
+      port: 31032
+      database: "auto_news_db"
+      user: "root"
+      # password는 Secret에서 환경 변수로 주입됨
+      db_schema: "auto_news"
+    
+    # OpenAI 설정
+    openai:
+      # api_key는 Secret에서 환경 변수로 주입됨
+      embedding_model: "text-embedding-3-small"
+      embedding_batch_size: 256
+      chat_model: "gpt-4o-mini"
+      chunk_token: 500
+

@@ -1,0 +1,26 @@
+# News Data Pipeline Application Configuration
+# 뉴스 데이터 파이프라인 애플리케이션 설정 파일
+
+# 로깅 설정
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s | %(levelname)s | %(message)s"
+  console_output: true  # 콘솔에 로그 출력 여부
+  file_output: true     # 파일에 로그 출력 여부
+  log_file: "logs/news-data-pipeline.log"  # 로그 파일 경로
+
+# 데이터베이스 설정
+database:
+  type: "postgresql"
+  host: "192.168.109.254"
+  port: 31032
+  database: "auto_news_db"
+  user: "root"
+  password: "biris.manse"
+  db_schema: "auto_news"
+
+openai:
+  embedding_model: "text-embedding-3-small"
+  embedding_batch_size: 256
+  chat_model: "gpt-4o-mini"
+  chunk_token: 500

@@ -1,0 +1,27 @@
+# News Data Pipeline Application Development Configuration
+# 개발 환경용 뉴스 데이터 파이프라인 애플리케이션 설정 파일
+
+# 로깅 설정 (개발 환경)
+logging:
+  level: "DEBUG"  # 개발 환경에서는 DEBUG 레벨 사용
+  format: "%(asctime)s [%(levelname)-8s] %(filename)-20s:%(lineno)4d - %(message)s"
+  console_output: true  # 콘솔에 로그 출력
+  file_output: true # 파일에도 로그 출력
+  log_file: "logs/news-data-pipeline-dev.log"  # 개발용 로그 파일
+
+# 데이터베이스 설정 (개발 환경)
+database:
+  type: "postgresql"
+  host: "192.168.109.254"
+  port: 31032
+  database: "auto_news_db"
+  user: "root"
+  password: "biris.manse"
+  db_schema: "auto_news"
+
+openai:
+  api_key: ""
+  embedding_model: "text-embedding-3-small"  # small : 1536, large : 3072
+  embedding_batch_size: 256
+  chat_model: "gpt-4o-mini"
+  chunk_token: 500

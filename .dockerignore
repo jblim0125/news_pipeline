@@ -1,0 +1,71 @@
+# Git 관련
+.git
+.gitignore
+
+# Python 관련
+__pycache__/
+*$py.class
+*.so
+.Python
+build/
+dist/
+eggs/
+.eggs/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 가상환경
+.env
+.venv
+env/
+venv/
+env.bak/
+venv.bak/
+
+# IDE 관련
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS 관련
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 로그 파일
+logs/
+*.log
+
+# 데이터 파일
+data/
+*.json
+*.csv
+
+# 테스트 관련
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# 문서 (README.md는 패키지 빌드에 필요하므로 포함)
+# README.md는 제외하지 않음
+docs/*.md
+*.md
+!README.md
+
+# Kubernetes 관련
+k8s/
+
+# 개발 도구
+.pre-commit-config.yaml
+Makefile
+final_test.py

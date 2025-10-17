@@ -1,0 +1,139 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "news-data-pipeline"
+version = "0.1.0"
+authors = [
+    {name = "jblim", email = "jblim@mobigen.com"},
+]
+description = "News Data Pipeline Application"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=4.9.0",
+    "pyyaml>=6.0",
+    "python-dateutil>=2.8.0",
+    "psycopg2-binary>=2.9.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.12.0",
+    "pillow>=10.0.0",
+    "openai>=1.0.0",
+    "tiktoken>=0.5.0",
+    "opensearch-py>=2.0.0",
+    "pgvector>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "autoflake>=2.0.0",
+    "pylint>=2.17.0",
+    "mypy>=1.0.0",
+]
+
+[project.scripts]
+news-data-pipeline = "mobigen.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.pylint]
+max-line-length = 100
+target-version = "py311"
+
+# ---------------------
+# Black 코드 포맷터 설정
+# ---------------------
+[tool.black]
+line-length = 100                     # 한 줄 최대 길이 (black 기본: 88, 팀 스타일에 맞게 설정)
+target-version = ["py311"]            # 지원하는 Python 버전 (복수도 가능)
+skip-string-normalization = false     # 문자열 따옴표 자동 변경 허용 (true면 원래 따옴표 유지)
+skip-magic-trailing-comma = false     # 마지막 요소 콤마 자동 추가 허용
+# 제외할 파일/폴더 패턴
+exclude = """
+    "__pycache__",
+    "\\.git",
+    "\\.vscode",
+    "\\.conda"
+    "config",
+    "data",
+    "logs",
+"""
+
+# ---------------------
+# isort 설정 (Black 호환)
+# ---------------------
+[tool.isort]
+profile = "black"                    # Black과 호환되는 import 정렬 규칙 사용
+line_length = 100                    # Black과 동일한 줄 길이 설정
+src_paths = ["src", "tests"]
+known_first_party = ["mobigen"]  # 현재 프로젝트 내부 패키지 이름 - 현재 graphio의 패키지 이름 없음.
+#sections = ['FUTURE', 'STDLIB', 'THIRDPARTY', 'FIRSTPARTY', 'LOCALFOLDER']   # import 섹션 순서
+multi_line_output = 3                # 다중 import 시 hanging indent 스타일 (Black 스타일)
+include_trailing_comma = true        # 마지막 import에 쉼표 붙임 (Black과 일치)
+use_parentheses = true               # 괄호를 사용해 여러 줄 import (Black과 일치)
+ensure_newline_before_comments = true  # 주석 앞에 빈 줄 보장
+
+# 특정 폴더 제외 (예: 마이그레이션 폴더 등)
+skip = [".vscode", ".conda", "__pycache__", ".git", "config", "data"]
+
+# gitignore 파일의 설정도 무시 대상에 포함
+skip_gitignore = true
+
+# ---------------------
+# autoflake 설정 (사용되지 않는 import 제거)
+# ---------------------
+[tool.autoflake]
+remove-all-unused-imports = true      # 사용되지 않는 import 모두 제거
+remove-redundant-casts = true         # 불필요한 타입 캐스팅 제거
+check = false                         # 기본적으로 체크만 하고 파일 수정하지 않음 (CI용)
+in-place = true                       # 파일을 직접 수정
+recursive = true                      # 하위 디렉토리까지 재귀적으로 처리
+exclude = [
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".vscode",
+    ".idea",
+    ".conda",
+    "config",
+    "data",
+    "logs"
+]
+
+# ---------------------
+# pytest 설정
+# ---------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--disable-warnings",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]

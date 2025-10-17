@@ -1,0 +1,132 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: news-data-pipeline
+  namespace: default  # 네임스페이스를 환경에 맞게 수정하세요
+  labels:
+    app: news-data-pipeline
+    component: cronjob
+spec:
+  # 스케줄: 매일 오전 2시에 실행 (KST 기준으로 조정 필요)
+  # 크론 표현식: "분 시 일 월 요일"
+  # 예시:
+  # - "0 2 * * *"     : 매일 오전 2시
+  # - "0 */6 * * *"  : 6시간마다
+  # - "*/30 * * * *" : 30분마다
+  schedule: "0 2 * * *"
+  
+  # 타임존 설정 (Kubernetes 1.25+)
+  timeZone: "Asia/Seoul"
+  
+  # 동시 실행 정책
+  # - Allow: 동시 실행 허용
+  # - Forbid: 이전 작업이 완료되지 않으면 새 작업 건너뜀
+  # - Replace: 이전 작업을 취소하고 새 작업 시작
+  concurrencyPolicy: Forbid
+  
+  # 성공한 Job 히스토리 보관 개수
+  successfulJobsHistoryLimit: 3
+  
+  # 실패한 Job 히스토리 보관 개수
+  failedJobsHistoryLimit: 3
+  
+  # Job이 시작되지 못한 경우의 대기 시간 (초)
+  startingDeadlineSeconds: 300
+  
+  jobTemplate:
+    metadata:
+      labels:
+        app: news-data-pipeline
+        component: job
+    spec:
+      # Job 완료 후 Pod 유지 시간 (초)
+      ttlSecondsAfterFinished: 86400  # 24시간
+      
+      # 백오프 정책
+      backoffLimit: 2  # 실패 시 최대 재시도 횟수
+      
+      # Job 타임아웃 (초)
+      activeDeadlineSeconds: 7200  # 2시간
+      
+      template:
+        metadata:
+          labels:
+            app: news-data-pipeline
+            component: pod
+        spec:
+          restartPolicy: OnFailure
+          
+          # 컨테이너 정의
+          containers:
+          - name: news-pipeline
+            image: your-registry/news-data-pipeline:latest  # 이미지 경로를 실제 레지스트리로 변경하세요
+            imagePullPolicy: Always
+            
+            # 환경 변수 설정
+            env:
+            # ConfigMap에서 로드되는 환경 변수
+            - name: APP_CONFIG
+              value: "/app/config/config.yml"
+            
+            # Secret에서 로드되는 환경 변수
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: news-pipeline-secret
+                  key: DATABASE_PASSWORD
+            
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: news-pipeline-secret
+                  key: OPENAI_API_KEY
+            
+            # 로깅 레벨 오버라이드 (선택사항)
+            - name: LOGGING_LEVEL
+              value: "INFO"
+            
+            # 볼륨 마운트
+            volumeMounts:
+            - name: config-volume
+              mountPath: /app/config
+              readOnly: true
+            
+            - name: logs-volume
+              mountPath: /app/logs
+            
+            # 리소스 제한
+            resources:
+              requests:
+                memory: "512Mi"
+                cpu: "500m"
+              limits:
+                memory: "2Gi"
+                cpu: "2000m"
+            
+            # 보안 컨텍스트
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsNonRoot: true
+              runAsUser: 1000
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: false
+          
+          # 볼륨 정의
+          volumes:
+          - name: config-volume
+            configMap:
+              name: news-pipeline-config
+              items:
+              - key: config.yml
+                path: config.yml
+          
+          - name: logs-volume
+            emptyDir: {}
+          
+          # 이미지 풀 시크릿 (프라이빗 레지스트리 사용 시)
+          # imagePullSecrets:
+          # - name: registry-credentials
+
